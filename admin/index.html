@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — CJ CPS Dashboard</title>
+  <link rel="stylesheet" href="../css/dashboard.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo-dot"></span>
+    <h1>CJ <span class="accent">CPS</span> <span style="color:var(--text-dim);font-weight:400">/ Admin</span></h1>
+  </div>
+  <div class="topbar-right">
+    <a href="../index.html" class="btn-admin">← Dashboard</a>
+  </div>
+</header>
+
+<!-- ═══ LOGIN GATE ═══ -->
+<div id="loginGate" class="login-overlay">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="logo-dot" style="width:14px;height:14px;"></span>
+      <span style="font-family:var(--font-head);font-weight:800;font-size:1.1rem">Admin Access</span>
+    </div>
+    <p class="login-subtitle">CJ CPS Dashboard · Authorised Personnel Only</p>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="passInput" placeholder="Enter password" autocomplete="current-password" />
+    </div>
+    <button id="loginBtn" class="btn-primary">Authenticate</button>
+  </div>
+</div>
+
+<!-- ═══ NEW ADVERTISER MODAL ═══ -->
+<div id="newAdvModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <h2 class="modal-title">🆕 New Advertisers Detected</h2>
+        <p class="modal-subtitle">These CIDs are not in the database. Fill in their details before committing actuals.</p>
+      </div>
+      <span class="modal-badge" id="newAdvCount"></span>
+    </div>
+
+    <div class="modal-body" id="newAdvForms">
+      <!-- Dynamically injected per new advertiser -->
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-sm" id="modalSkipBtn">Skip — don't add to database</button>
+      <button class="btn-primary" id="modalSaveBtn">✓ Save &amp; Continue to Preview</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ ADMIN PANEL ═══ -->
+<div id="adminPanel" style="display:none">
+
+  <section class="admin-section">
+    <h2 class="section-title">📥 Upload Net Fee File <span class="upload-badge net">KPI 75 equivalent</span></h2>
+    <p class="section-desc">
+      CJ crosstab export: Dimension 1 = Advertiser, Dimension 2 = Publisher, rows alternate Clicks / CJ Fee Usd,
+      columns are daily dates. <strong>All performance calculations use Net Fee.</strong>
+    </p>
+    <div class="upload-zone" id="uploadZoneNet">
+      <div class="upload-icon">📊</div>
+      <p>Drag &amp; drop <strong>Net Fee</strong> CSV, or <label class="upload-link" for="csvFileNet">browse</label></p>
+      <input type="file" id="csvFileNet" accept=".csv" style="display:none" />
+      <p class="upload-hint">Contains: Clicks + Net Fee (CJ Fee Usd) — daily crosstab format</p>
+    </div>
+    <div class="upload-status" id="netStatus"></div>
+  </section>
+
+  <section class="admin-section">
+    <h2 class="section-title">📥 Upload Gross Fee File <span class="upload-badge gross">For reversals only</span></h2>
+    <p class="section-desc">
+      Same CJ crosstab format but contains Gross Fee. Used <strong>only</strong> to compute
+      Reversals = Gross − Net. Optional.
+    </p>
+    <div class="upload-zone" id="uploadZoneGross">
+      <div class="upload-icon">📋</div>
+      <p>Drag &amp; drop <strong>Gross Fee</strong> CSV, or <label class="upload-link" for="csvFileGross">browse</label></p>
+      <input type="file" id="csvFileGross" accept=".csv" style="display:none" />
+      <p class="upload-hint">Contains: Gross Fee (CJ Fee Usd) — daily crosstab format</p>
+    </div>
+    <div class="upload-status" id="grossStatus"></div>
+  </section>
+
+  <section class="admin-section" id="previewSection" style="display:none">
+    <h2 class="section-title">👁 Preview &amp; Commit</h2>
+    <div class="upload-stats" id="uploadStats"></div>
+    <div class="csv-preview" id="csvPreview">
+      <div class="preview-header">
+        <span>Preview (first 8 rows with data)</span>
+        <button class="btn-sm" id="clearPreview">✕ Clear All</button>
+      </div>
+      <div class="table-wrap" style="max-height:220px">
+        <table><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table>
+      </div>
+    </div>
+    <div class="upload-actions">
+      <button class="btn-primary" id="commitBtn">✓ Commit to Database</button>
+    </div>
+    <div class="upload-log" id="uploadLog"></div>
+  </section>
+
+  <section class="admin-section">
+    <h2 class="section-title">🗄 Database Status</h2>
+    <div class="db-stats" id="dbStats">Loading…</div>
+    <div class="db-actions">
+      <button class="btn-danger" id="clearActualsBtn">🗑 Clear All Actuals</button>
+      <button class="btn-danger" id="wipeReseedBtn" style="background:rgba(255,79,110,.08);border-color:rgba(255,79,110,.3)" title="Fix corrupted advertiser records — preserves actuals">⚠ Wipe &amp; Reseed Advertisers</button>
+      <button class="btn-sm" id="refreshStatsBtn">↺ Refresh</button>
+    </div>
+  </section>
+
+  <section class="admin-section">
+    <h2 class="section-title">📋 Expected File Format</h2>
+    <div class="format-guide">
+      <p>Both files must be CJ crosstab exports (tab-separated, UTF-16):</p>
+      <table class="guide-table">
+        <thead><tr><th>Column</th><th>Content</th></tr></thead>
+        <tbody>
+          <tr><td>Dimension 1</td><td>Advertiser: <code>CID | Advertiser Name</code></td></tr>
+          <tr><td>Dimension 2</td><td>Publisher: <code>CID | Publisher Name</code></td></tr>
+          <tr><td>Column 3</td><td><code>Clicks</code> or <code>CJ Fee Usd</code> (alternating rows)</td></tr>
+          <tr><td>Columns 4+</td><td>Daily dates: <code>1 April 2026</code>, <code>2 April 2026</code>…</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:12px;color:var(--text-dim)">Re-uploading the same period is safe — records deduplicate by Advertiser + Publisher + Month. New advertisers found in uploads are prompted for details before committing.</p>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="../js/db.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

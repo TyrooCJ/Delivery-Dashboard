@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CJ CPS — Performance Dashboard</title>
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="logo-dot"></span>
+    <h1>CJ <span class="accent">CPS</span> Dashboard</h1>
+    <span class="badge-live">CY26</span>
+  </div>
+  <div class="topbar-right">
+    <span class="last-updated" id="lastUpdated">No data uploaded yet</span>
+    <a href="admin/index.html" class="btn-admin">⚙ Admin</a>
+  </div>
+</header>
+
+<section class="filter-bar">
+  <div class="filter-group">
+    <label>Book of Business</label>
+    <div class="toggle-group" id="bobToggle">
+      <button class="tog active" data-val="all">All</button>
+      <button class="tog" data-val="Exisiting Book">Existing</button>
+      <button class="tog" data-val="New Book">New</button>
+    </div>
+  </div>
+  <div class="filter-group">
+    <label>Month</label>
+    <select id="monthFilter">
+      <option value="Apr">April</option><option value="May">May</option>
+      <option value="Jun">June</option><option value="Jul">July</option>
+      <option value="Aug">August</option><option value="Sep">September</option>
+      <option value="Oct">October</option><option value="Nov">November</option>
+      <option value="Dec">December</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Program</label>
+    <select id="programFilter">
+      <option value="all">All</option><option value="FPM">FPM</option>
+      <option value="SS">SS</option><option value="GC">GC</option>
+      <option value="NA">NA</option><option value="Agency">Agency</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Geo</label>
+    <select id="geoFilter"><option value="all">All</option></select>
+  </div>
+  <div class="filter-group">
+    <label>Account Status</label>
+    <select id="statusFilter">
+      <option value="all">All</option><option value="Live">Live</option><option value="Churn">Churned</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>Serviced</label>
+    <select id="servicedFilter">
+      <option value="all">All</option><option value="Yes">Yes</option><option value="No">No</option>
+    </select>
+  </div>
+  <div class="filter-group">
+    <label>PoD</label>
+    <select id="podFilter"><option value="all">All</option></select>
+  </div>
+</section>
+
+<section class="kpi-strip">
+  <div class="kpi-card">
+    <div class="kpi-label">Net Fee Delivered vs Target</div>
+    <div class="kpi-value" id="kpiFeeVal">—</div>
+    <div class="kpi-sub" id="kpiFeeSub">—</div>
+    <div class="kpi-bar-wrap"><div class="kpi-bar" id="kpiFeeBar"></div></div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Clicks Delivered vs Target</div>
+    <div class="kpi-value" id="kpiClickVal">—</div>
+    <div class="kpi-sub" id="kpiClickSub">—</div>
+    <div class="kpi-bar-wrap"><div class="kpi-bar kpi-bar-yellow" id="kpiClickBar"></div></div>
+  </div>
+  <div class="kpi-card kpi-red">
+    <div class="kpi-label">Total Reversals</div>
+    <div class="kpi-value" id="kpiReversalVal">—</div>
+    <div class="kpi-sub" id="kpiReversalSub">Gross − Net</div>
+  </div>
+  <div class="kpi-card kpi-green">
+    <div class="kpi-label">Live Advertisers</div>
+    <div class="kpi-value" id="kpiPubsAdded">—</div>
+    <div class="kpi-sub" id="kpiAccountsSub">—</div>
+  </div>
+  <div class="kpi-card kpi-red">
+    <div class="kpi-label">Churned Advertisers</div>
+    <div class="kpi-value" id="kpiPubsLost">—</div>
+    <div class="kpi-sub">This period</div>
+  </div>
+</section>
+
+<section class="charts-row">
+  <div class="chart-card wide">
+    <div class="chart-header">
+      <span>Net Fee — Target vs Delivered <span class="chart-tag" id="feeChartTag"></span></span>
+      <div class="chart-actions">
+        <button class="cbtn active" data-chart="fee" data-mode="monthly">Monthly</button>
+        <button class="cbtn" data-chart="fee" data-mode="cumulative">Cumulative</button>
+      </div>
+    </div>
+    <canvas id="feeChart" height="90"></canvas>
+  </div>
+  <div class="chart-card wide">
+    <div class="chart-header">
+      <span>Clicks — Target vs Delivered <span class="chart-tag" id="clickChartTag"></span></span>
+      <div class="chart-actions">
+        <button class="cbtn active" data-chart="click" data-mode="monthly">Monthly</button>
+        <button class="cbtn" data-chart="click" data-mode="cumulative">Cumulative</button>
+      </div>
+    </div>
+    <canvas id="clickChart" height="90"></canvas>
+  </div>
+</section>
+
+<section class="charts-row">
+  <div class="chart-card">
+    <div class="chart-header">
+      <span>Reversals by Month <span class="chart-tag" style="color:var(--red)">Gross − Net</span></span>
+    </div>
+    <canvas id="reversalsChart" height="150"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header">
+      <span>Top 10 Advertisers</span>
+      <div class="chart-actions">
+        <button class="cbtn active" data-chart="topAdv" data-mode="clicks">Clicks</button>
+        <button class="cbtn" data-chart="topAdv" data-mode="fee">Net Fee</button>
+      </div>
+    </div>
+    <canvas id="topClientsChart" height="150"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header">
+      <span>Top 10 Publishers</span>
+      <div class="chart-actions">
+        <button class="cbtn active" data-chart="topPub" data-mode="clicks">Clicks</button>
+        <button class="cbtn" data-chart="topPub" data-mode="fee">Net Fee</button>
+      </div>
+    </div>
+    <canvas id="topPubsChart" height="150"></canvas>
+  </div>
+</section>
+
+<section class="charts-row">
+  <div class="chart-card">
+    <div class="chart-header">
+      <span>Performance by Program</span>
+      <div class="chart-actions">
+        <button class="cbtn active" data-chart="program" data-mode="clicks">Clicks</button>
+        <button class="cbtn" data-chart="program" data-mode="fee">Net Fee</button>
+      </div>
+    </div>
+    <canvas id="programChart" height="160"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header">
+      <span>Performance by Geo</span>
+      <div class="chart-actions">
+        <button class="cbtn active" data-chart="geo" data-mode="clicks">Clicks</button>
+        <button class="cbtn" data-chart="geo" data-mode="fee">Net Fee</button>
+      </div>
+    </div>
+    <canvas id="geoChart" height="160"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-header"><span>Net Fee Achievement by PoD</span></div>
+    <canvas id="podChart" height="160"></canvas>
+  </div>
+</section>
+
+<section class="table-section">
+  <div class="table-tabs">
+    <button class="tab active" data-tab="advertisers">📊 Advertisers</button>
+    <button class="tab" data-tab="publishers">🔗 Publishers</button>
+  </div>
+
+  <div class="tab-panel active" id="panel-advertisers">
+    <div class="table-toolbar">
+      <input type="text" id="advSearch" placeholder="🔍 Search advertiser..." class="search-input" />
+      <span class="row-count" id="advCount"></span>
+      <button class="btn-export" id="exportAdv">⬇ Export CSV</button>
+    </div>
+    <div class="table-wrap">
+      <table id="advTable">
+        <thead><tr>
+          <th data-sort="advertiserName">Advertiser ↕</th>
+          <th data-sort="cid">CID</th>
+          <th data-sort="bookOfBusiness">Book</th>
+          <th data-sort="program">Program</th>
+          <th data-sort="geo">Geo</th>
+          <th data-sort="accountStatus">Status</th>
+          <th data-sort="servicedAccount">Serviced</th>
+          <th data-sort="pod">PoD</th>
+          <th data-sort="fullClickTgt" title="Full month click target">Click Target</th>
+          <th data-sort="prorClick" title="Prorated click target based on days uploaded">Prorated Target</th>
+          <th data-sort="clicksDelivered">Clicks Del.</th>
+          <th data-sort="clickAchv" title="Clicks delivered vs prorated target">Clicks %</th>
+          <th data-sort="fullFeeTgt" title="Full month net fee target">Fee Target</th>
+          <th data-sort="prorFee" title="Prorated fee target based on days uploaded">Prorated Target</th>
+          <th data-sort="feeDelivered">Fee Del.</th>
+          <th data-sort="feeAchv" title="Net fee delivered vs prorated target">Fee %</th>
+          <th data-sort="reversals">Reversals</th>
+        </tr></thead>
+        <tbody id="advBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="panel-publishers">
+    <div class="table-toolbar">
+      <input type="text" id="pubSearch" placeholder="🔍 Search publisher..." class="search-input" />
+      <span class="row-count" id="pubCount"></span>
+      <button class="btn-export" id="exportPub">⬇ Export CSV</button>
+    </div>
+    <div class="no-data-msg" id="pubNoData">
+      <div class="no-data-icon">📤</div>
+      <p>Upload actuals from the <a href="admin/index.html">Admin panel</a> to see publisher data.</p>
+    </div>
+    <div class="table-wrap" id="pubTableWrap" style="display:none">
+      <table id="pubTable">
+        <thead><tr>
+          <th data-sort="publisherName">Publisher ↕</th>
+          <th data-sort="pubCid">Pub CID</th>
+          <th data-sort="month">Month</th>
+          <th data-sort="clicks">Clicks</th>
+          <th data-sort="netFee">Net Fee ($)</th>
+          <th data-sort="grossFee">Gross Fee ($)</th>
+          <th data-sort="reversals">Reversals ($)</th>
+          <th data-sort="advertiserCount"># Advertisers</th>
+        </tr></thead>
+        <tbody id="pubBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+<script src="js/db.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>
